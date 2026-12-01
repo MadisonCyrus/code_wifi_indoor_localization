@@ -1,6 +1,371 @@
-# code_wifi_indoor_localization
-Wi-Fi Fingerprinting use for Indoor Localization 
+# A Comparative Study of Machine Learning for Wi-Fi Indoor Localization
 
+## Project Overview
 
-# Project Description 
-In our project, we will develop a predictive model to predict a person’s location in a building. Each Wi-Fi access point (WAP) network produces a received signal strength indicator (RSSI) measurement. The pattern of those signal strengths can serve as a fingerprint of a physical location. We will use machine learning approaches: K-Nearest Neighbors (KNN), Random Forest, and Neural Networks and compare their performance in how accurately they predict indoor locations from Wi-Fi fingerprints. We will examine how well each approach handles the variability of indoor Wi-Fi signals, while also investigating which signal features contribute most to prediction accuracy. 
+This project investigates the use of Wi-Fi fingerprinting for indoor localization through machine learning. Wi-Fi access points (WAPs) produce received signal strength indicator (RSSI) measurements that can serve as fingerprints of physical locations.
+
+We compare K-Nearest Neighbors (KNN), Random Forest (RF),
+and a Multi-Layer Perceptron (MLP) against a Zero-Rule
+baseline to predict a user's building and floor.
+
+In addition to prediction accuracy, we evaluate preprocessing
+decisions, hierarchical classification errors, inference latency,
+memory consumption, model storage requirements, and the
+relationship between Wi-Fi signal characteristics and model
+performance.
+
+## Team Members
+
+- Diya Panwala
+- Madison Cyrus
+- Rachelle Cloutier
+- Anshuma Salvaji
+
+Course: CSE 4705 – Artificial Intelligence
+
+University of Connecticut
+
+## Dataset
+
+The project uses the UJIIndoorLoc dataset, which contains Wi-Fi fingerprint measurements collected across three buildings.
+
+- Original training observations: 19,937
+- Official holdout observations: 1,111
+- Total observations: 21,048
+- Wi-Fi access point features: 520
+- Building-floor classes: 13
+- Classification target: LOCATION_CLASS
+
+Only the WAP signal measurements are used as input features. Building and floor information are combined to create the classification target.
+
+## Data Preparation and Preprocessing
+
+The following preprocessing steps were applied:
+
+- Removed 637 exact duplicate training observations.
+- Retained WAP-only duplicates and observations with no detected access points.
+- Replaced undetected Wi-Fi measurements, originally represented by 100, with -110 dBm.
+- Combined building and floor labels into a single classification target.
+- Created a stratified 80/20 training and internal validation split.
+- Applied feature standardization using statistics obtained from the training partition.
+- Kept the official holdout dataset separate from model training and hyperparameter tuning.
+
+After duplicate removal, the development dataset contained 19,300 observations, divided into 15,440 training observations and 3,860 internal validation observations.
+
+## Machine Learning Models
+
+### Zero-Rule Baseline
+
+Predicts the most frequent class in the training dataset and provides a reference point for evaluating the machine learning models.
+
+### K-Nearest Neighbors
+
+Classifies Wi-Fi fingerprints based on their similarity to neighboring training observations. Hyperparameter tuning considers the number of neighbors, distance metric, and weighting strategy.
+
+### Random Forest
+
+Uses an ensemble of decision trees to capture nonlinear relationships between Wi-Fi signal measurements and indoor locations.
+
+### Multi-Layer Perceptron
+
+Uses a fully connected neural network implemented in PyTorch to learn relationships between RSSI measurements and building-floor classes.
+
+## Model Performance
+
+The following results represent the primary model comparison.
+
+| Model | Internal Validation Accuracy | Holdout Accuracy | Holdout Macro F1 |
+|---|---:|---:|---:|
+| Zero-Rule | 14.04% | 3.60% | 0.0053 |
+| KNN | 99.51% | 84.34% | 0.8209 |
+| Random Forest | 99.56% | 91.09% | 0.8969 |
+| MLP | 99.72% | 89.29% | 0.8876 |
+
+Random Forest achieved the highest holdout accuracy and macro F1 score in the primary model comparison.
+
+## Ablation Experiments
+
+Two ablation experiments were conducted to evaluate the impact of preprocessing decisions.
+
+### Zero-Variance Feature Removal
+
+Removing 59 zero-variance WAP features reduced the feature space from 520 to 461 features.
+
+| Model | 520 Features | 461 Features |
+|---|---:|---:|
+| KNN | 84.34% | 84.34% |
+| Random Forest | 91.09% | 90.91% |
+| MLP | 87.58% | 90.28% |
+
+Feature removal maintained comparable performance for KNN and Random Forest while improving MLP performance in the ablation experiment.
+
+### Missing Signal Representation
+
+| Model | 0 dBm | -110 dBm |
+|---|---:|---:|
+| KNN | 76.06% | 84.34% |
+| Random Forest | 88.03% | 91.09% |
+| MLP | 57.07% | 87.58% |
+
+Representing undetected signals using -110 dBm produced better holdout accuracy across all three machine learning models.
+
+The MLP results in the ablation experiments are reported separately from the primary trained model.
+
+## Hierarchical Error Analysis
+
+Classification errors were separated into three categories:
+
+- Correct building and floor predictions.
+- Correct building but incorrect floor predictions.
+- Incorrect building predictions.
+
+| Model | Correct Predictions | Incorrect Floor | Incorrect Building | Building Accuracy |
+|---|---:|---:|---:|---:|
+| KNN | 937 | 161 | 13 | 98.83% |
+| Random Forest | 1,012 | 98 | 1 | 99.91% |
+| MLP | 992 | 111 | 8 | 99.28% |
+
+The results indicate that identifying the correct floor is more challenging than identifying the correct building. Most within-building floor errors occurred between adjacent floors.
+
+## Computational Performance
+
+The models were evaluated using inference latency, batch throughput, serialized model size, and memory consumption.
+
+| Model | Mean Single-Sample Latency | Throughput (samples/sec) | Model Size |
+|---|---:|---:|---:|
+| KNN | 9.87 ms | 127.05 | 61.37 MiB |
+| Random Forest | 33.41 ms | 11,215.91 | 150.82 MiB |
+| MLP | 0.73 ms | 81,557.82 | 1.67 MiB |
+
+Although Random Forest achieved the highest prediction accuracy, MLP provided the fastest inference and smallest serialized model size.
+
+Memory consumption was also evaluated using isolated subprocesses to distinguish model-loading overhead from the overall Python process memory footprint.
+
+Benchmarking results are specific to the experimental hardware and software environment. Inference timings exclude Wi-Fi scanning and initial feature preprocessing.
+
+## Factors Affecting Model Performance
+
+Additional experiments were conducted to investigate how
+signal availability and signal strength relate to localization
+accuracy across the three machine learning models.
+
+### Number of Detected Access Points
+
+| Detected WAPs | Samples | KNN | Random Forest | MLP |
+|---|---:|---:|---:|---:|
+| 0-5 | 18 | 38.89% | 61.11% | 50.00% |
+| 6-10 | 189 | 69.31% | 76.72% | 80.42% |
+| 11-20 | 619 | 89.01% | 95.48% | 93.70% |
+| 21-30 | 234 | 89.74% | 95.30% | 91.03% |
+| 31+ | 51 | 74.51% | 82.35% | 74.51% |
+
+![Accuracy vs. Detected Access Points](results/performance_factors/wap_count_accuracy.png)
+
+All three models generally performed better when 11-30 access
+points were detected. However, accuracy declined when more
+than 30 access points were available, suggesting that the
+number of detected signals alone does not determine
+localization performance.
+
+### Average Signal Strength
+
+![Accuracy vs. Average RSSI](results/performance_factors/mean_rssi_accuracy.png)
+
+All three models achieved their highest accuracy in the weak
+average RSSI category. Stronger average signal strength did
+not consistently correspond to higher classification accuracy.
+
+The strong average RSSI category contained only 13 observations,
+so its results should be interpreted with caution.
+
+### Strongest Detected Signal
+
+![Accuracy vs. Strongest RSSI](results/performance_factors/strongest_rssi_accuracy.png)
+
+KNN accuracy increased from 35.29% to 89.84% between the
+very weak and very strong maximum RSSI categories.
+
+Random Forest and MLP showed smaller performance variations,
+suggesting greater robustness to weak maximum signal strength
+within the evaluated dataset.
+
+These results describe observed associations rather than
+causal relationships. Differences in location, device
+characteristics, and group sample sizes may also influence
+model performance.
+
+## Model Architecture and Performance Trade-offs
+
+The differences in predictive and computational performance
+can be partly explained by the underlying model architectures.
+
+- **KNN:** Relies on distances between Wi-Fi fingerprints.
+  Its inference cost increases with the number of stored
+  training observations, and its accuracy showed greater
+  variation under weak signal conditions.
+
+- **Random Forest:** Uses an ensemble of decision trees
+  capable of selecting informative features and learning
+  nonlinear relationships. It achieved the highest overall
+  holdout accuracy but required the largest serialized
+  model size.
+
+- **MLP:** Learns nonlinear feature representations through
+  fully connected layers. Its fixed architecture allows
+  efficient matrix-based inference and provides a favorable
+  balance between accuracy, prediction speed, and storage.
+
+These architectural differences provide possible explanations
+for the observed performance variations. The experiments do
+not independently establish the causes of these differences.
+
+## Repository Structure
+
+- `datasets/` — Original dataset archive.
+- `data_preparation/` — Data cleaning script, documentation, and processed datasets.
+- `exploratory_data_analysis/` — Dataset exploration and visualizations.
+- `preprocessing/` — Preprocessing pipeline notebook.
+- `preprocessing.py` — Preprocessing implementation.
+- `baselines.py` — Baseline implementation.
+- `rf_base_code.ipynb` — Random Forest development notebook.
+- `model_implementation_tuning.ipynb` — Model implementation, tuning, and evaluation.
+- `best_mlp_weights.pt` — Saved MLP model weights.
+- `ablation/` — Ablation experiments, results, and confusion matrices.
+- `hierarchical_error_analysis.ipynb` — Building-level and floor-level error analysis.
+- `performance_benchmarking.ipynb` — Computational performance evaluation.
+- `model_performance_factors.ipynb` — Analysis of detected access point count, average RSSI, and maximum RSSI in relation to classification performance.
+- `results/` — Experimental results, CSV files, and visualizations.
+- `requirements.txt` — Python dependencies.
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/MadisonCyrus/code_wifi_indoor_localization.git
+cd code_wifi_indoor_localization
+```
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+Install the required dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+The benchmarking experiments were conducted using Python 3.14.2 in a Linux-based GitHub Codespaces environment.
+
+## Reproducing the Experiments
+
+The recommended workflow is:
+
+1. Review the exploratory data analysis notebook.
+2. Generate the cleaned datasets from the repository root:
+
+```bash
+python data_preparation/prepare_data.py
+```
+
+3. Review the preprocessing pipeline notebook.
+4. Run `model_implementation_tuning.ipynb`.
+5. Run `ablation/ablation_experiments.ipynb`.
+6. Run `hierarchical_error_analysis.ipynb`.
+7. Run `performance_benchmarking.ipynb`.
+8. Run `model_performance_factors.ipynb`.
+
+The additional analysis notebooks reuse the selected model
+hyperparameters and saved MLP weights without repeating
+hyperparameter tuning.
+
+Generated tables and visualizations are stored in the
+corresponding subdirectories under `results/`.
+
+The cleaned datasets and trained MLP weights are already included in the repository.
+
+## Limitations
+
+- Wi-Fi signals can vary across devices, environments, and collection times.
+- The dataset contains a high proportion of undetected access point measurements.
+- Some adjacent floors may have similar Wi-Fi fingerprints.
+- Internal validation performance is substantially higher than official holdout performance.
+- Computational performance depends on the hardware and software environment.
+- Serialized model size does not represent the complete runtime memory requirement.
+- Identical WAP fingerprints may appear across the training
+  and internal validation partitions because WAP-only
+  duplicates were retained.
+- Signal analysis groups contain different numbers of
+  observations, making some accuracy estimates less reliable.
+- Relationships between signal characteristics and model
+  performance are observational rather than causal.
+- The official holdout dataset was used for multiple
+  experimental comparisons and is not an untouched final
+  evaluation dataset.
+- Transformer-based architectures were discussed but were
+  not implemented or experimentally evaluated.
+
+## Conclusion
+
+The experiments demonstrate that machine learning can
+effectively predict indoor building and floor locations
+using Wi-Fi fingerprints.
+
+Random Forest achieved the strongest holdout classification
+performance, with an accuracy of 91.09%. MLP achieved
+89.29% accuracy while providing substantially faster
+inference and smaller model storage requirements.
+
+Hierarchical error analysis showed that identifying the
+correct floor was more challenging than identifying the
+correct building, with most within-building errors
+occurring between adjacent floors.
+
+The signal analysis also revealed that model performance
+depends on more than the number or strength of detected
+access points. The informativeness of individual signal
+measurements and their relationships may play an important
+role in distinguishing indoor locations.
+
+Overall, Random Forest is a suitable choice when prediction
+accuracy is the primary objective, while MLP provides a
+promising balance between accuracy and computational
+efficiency.
+
+These findings highlight the importance of considering
+predictive performance, signal characteristics, and
+computational requirements when selecting a model for
+practical indoor localization applications.
+
+## Future Work
+
+Future research could investigate:
+
+- Access point importance and additional feature selection
+  techniques.
+- Device-independent localization and generalization across
+  different data collection conditions.
+- Hierarchical architectures that predict the building
+  before predicting the floor.
+- Transformer-based architectures that use self-attention
+  to learn relationships between detected access points.
+- Sparse input representations that reduce unnecessary
+  computation for undetected signals.
+- Deployment and performance evaluation on mobile and
+  embedded devices.
+
+Transformer-based architectures may provide more flexible
+representations of Wi-Fi fingerprints by incorporating
+access point identities and RSSI measurements into an
+attention-based model.
+
+However, their potential accuracy improvements and
+computational costs would require further experimental
+evaluation.
+
+## Dataset Reference
+
+UJIIndoorLoc Dataset — UCI Machine Learning Repository
+
+https://archive.ics.uci.edu/dataset/310/ujiindoorloc
