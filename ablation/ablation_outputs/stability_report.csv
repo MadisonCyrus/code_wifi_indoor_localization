@@ -1,0 +1,13 @@
+Part,Model,Variant,Seeds,Holdout acc (%),Holdout macro-F1,Δ acc vs baseline,95% CI,McNemar sig. seeds,Verdict
+feature_pruning,MLP,full_520 (baseline),5,87.67 ± 0.95,0.8704 ± 0.0090,—,—,—,—
+feature_pruning,MLP,drop_zero_variance,5,89.25 ± 0.53,0.8875 ± 0.0041,+1.58 ± 0.91,"[+0.99, +2.21]",60%,within noise
+feature_pruning,Random Forest,full_520 (baseline),5,91.00 ± 0.28,0.8943 ± 0.0023,—,—,—,—
+feature_pruning,Random Forest,drop_zero_variance,5,90.55 ± 0.34,0.8892 ± 0.0040,-0.45 ± 0.56,"[-0.74, -0.18]",20%,within noise
+feature_pruning,k-NN,full_520 (baseline),5,84.34 ± 0.00,0.8209 ± 0.0000,—,—,—,—
+feature_pruning,k-NN,drop_zero_variance,5,84.34 ± 0.00,0.8209 ± 0.0000,+0.00 ± 0.00,"[+0.00, +0.00]",0%,within noise
+sentinel_imputation,MLP,missing_-110dBm (baseline),5,87.67 ± 0.95,0.8704 ± 0.0090,—,—,—,—
+sentinel_imputation,MLP,impute_0dBm,5,59.14 ± 2.30,0.5751 ± 0.0156,-28.53 ± 2.34,"[-30.71, -26.41]",100%,credible difference
+sentinel_imputation,Random Forest,missing_-110dBm (baseline),5,91.00 ± 0.28,0.8943 ± 0.0023,—,—,—,—
+sentinel_imputation,Random Forest,impute_0dBm,5,88.08 ± 0.36,0.8575 ± 0.0043,-2.92 ± 0.14,"[-3.85, -1.98]",100%,credible difference
+sentinel_imputation,k-NN,missing_-110dBm (baseline),5,84.34 ± 0.00,0.8209 ± 0.0000,—,—,—,—
+sentinel_imputation,k-NN,impute_0dBm,5,76.06 ± 0.00,0.7255 ± 0.0000,-8.28 ± 0.00,"[-10.26, -6.39]",100%,credible difference
