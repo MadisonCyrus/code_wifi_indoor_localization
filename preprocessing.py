@@ -39,8 +39,8 @@ def preprocess_data(train_df: pd.DataFrame, val_df: pd.DataFrame, test_size: flo
     coords_val = val_df[["LONGITUDE", "LATITUDE"]].copy()
 
     # 3. Impute sentinel +100 values to -104 dBm (background noise floor)
-    X_train_raw = X_train_raw.replace(100, -104)
-    X_val_raw = X_val_raw.replace(100, -104)
+    X_train_raw = X_train_raw.replace(100, -110)
+    X_val_raw = X_val_raw.replace(100, -110)
 
     # 4. Feature Scaling
     scaler = StandardScaler()
