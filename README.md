@@ -70,6 +70,11 @@ Uses an ensemble of decision trees to capture nonlinear relationships between Wi
 
 Uses a fully connected neural network implemented in PyTorch to learn relationships between RSSI measurements and building-floor classes.
 
+* **Final Tuned Configurations:**
+  * **k-Nearest Neighbors:** `k = 1`, Manhattan distance, uniform weights (`0.9932` 5-fold CV Macro-F1; `99.51%` validation / `84.34%` holdout accuracy).
+  * **Random Forest:** `300` trees, `max_depth = None`, `max_features = 'log2'`, `min_samples_split = 2` (`0.9966` 5-fold CV Macro-F1; `99.56%` validation / `91.09%` holdout accuracy).
+  * **Multi-Layer Perceptron:** `520 -> 512 -> 256 -> 128 -> 13` architecture with BatchNorm, ReLU, `Dropout(p = 0.2)`, `AdamW` (`lr = 1e-3`, `weight_decay = 1e-4`), class-weighted cross-entropy loss, and early stopping at epoch 37 of 40 (`99.72%` validation / `89.29%` holdout accuracy).
+
 ## Model Performance
 
 The following results represent the primary model comparison.
