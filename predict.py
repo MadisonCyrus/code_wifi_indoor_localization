@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
 """
+LEGACY FILE - not used in the final pipeline.
+
+This file uses -104 dBm for undetected signals and different scaling
+from the final pipeline. Do not use it to reproduce the reported results.
+
+Final pipeline: data_preparation/prepare_data.py (sentinel 100 to -110 dBm,
+637 exact duplicates removed) and predict.py (scaler fit on training
+rows only, stratified 80/20 split, seed 42).
+"""
+"""
 Standalone prediction script for Wi-Fi indoor localization.
 
 Run from the repository root, with no notebook and no Jupyter:
