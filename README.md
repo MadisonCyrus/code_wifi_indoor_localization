@@ -250,6 +250,7 @@ Create and activate a virtual environment:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+```
 Install the required dependencies:
 
 ```bash
@@ -275,6 +276,19 @@ python data_preparation/prepare_data.py
 6. Run `hierarchical_error_analysis.ipynb`.
 7. Run `performance_benchmarking.ipynb`.
 8. Run `model_performance_factors.ipynb`.
+
+### Running the standalone prediction script
+
+```bash
+python predict.py --input data_preparation/processed/validation_cleaned.csv --output predictions.csv --model zerorule
+python predict.py --input data_preparation/processed/validation_cleaned.csv --output predictions.csv --model knn
+python predict.py --input data_preparation/processed/validation_cleaned.csv --output predictions.csv --model rf
+python predict.py --input data_preparation/processed/validation_cleaned.csv --output predictions.csv --model mlp
+```
+
+Expected holdout results on `validation_cleaned.csv` (1,111 rows):
+ZeroRule 3.60% accuracy, macro-F1 0.0053. k-NN 84.34%, 0.8209. Random Forest 91.09%, 0.8969. MLP 89.29%, 0.8876.
+`predictions.csv` is a generated output file. Do not commit it.
 
 The additional analysis notebooks reuse the selected model
 hyperparameters and saved MLP weights without repeating
