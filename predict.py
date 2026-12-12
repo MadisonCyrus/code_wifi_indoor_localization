@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
 """
-LEGACY FILE - not used in the final pipeline.
-
-This file uses -104 dBm for undetected signals and different scaling
-from the final pipeline. Do not use it to reproduce the reported results.
-
-Final pipeline: data_preparation/prepare_data.py (sentinel 100 to -110 dBm,
-637 exact duplicates removed) and predict.py (scaler fit on training
-rows only, stratified 80/20 split, seed 42).
-"""
-"""
 Standalone prediction script for Wi-Fi indoor localization.
 
 Run from the repository root, with no notebook and no Jupyter:
@@ -23,11 +13,9 @@ Run from the repository root, with no notebook and no Jupyter:
 
 What it does, in the same order as model_implementation_tuning.ipynb:
   1. Loads data_preparation/processed/train_cleaned.csv (19,300 rows, 520 WAPs).
-  2. Replaces the undetected-signal sentinel 100 with -110 dBm.
-     NOTE: data_preparation/prepare_data.py and the tuning notebook use -110.
-     preprocessing.py currently uses -104. This script follows -110, the
-     convention the reported models were trained and evaluated with. Do not
-     mix the two without re-running the evaluation.
+  2. Replaces the undetected-signal sentinel 100 with -110 dBm,
+   following data_preparation/prepare_data.py and the tuning notebook,
+   the convention the reported models were trained and evaluated with.
   3. Splits the training file 80/20, stratified, random_state=42.
   4. Fits StandardScaler on the 80% train split ONLY, then transforms
      the input file with that same scaler. No scaler statistics leak
