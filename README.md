@@ -116,6 +116,30 @@ Representing undetected signals using -110 dBm produced better holdout accuracy 
 
 The MLP results in the ablation experiments are reported separately from the primary trained model.
 
+## Ablation Stability Analysis 
+Determines whether initial ablation conclusions hold under run-to-run randomness. Each experiment is evaluated across different random seeds to assess whether performance differences between variants exceed normal variation across runs. MLP and Random Forest use 5 random seeds, while k-NN is deterministic, so its results are identical across all seeds.
+
+### Ablation Study Results
+
+| Experiment | Model | Variant | Holdout Accuracy (%) | Δ Accuracy |
+|---|---|---|---:|---:|
+| Sentinel Imputation | MLP | -110 dBm (Baseline) | 87.67 ± 0.95 | — |
+| | MLP | 0 dBm | 59.14 ± 2.30 | -28.53 |
+| | Random Forest | -110 dBm (Baseline) | 91.00 ± 0.28 | — |
+| | Random Forest | 0 dBm | 88.08 ± 0.36 | -2.92 |
+| | k-NN | -110 dBm (Baseline) | 84.34 | — |
+| | k-NN | 0 dBm | 76.06 | -8.28 |
+| Zero-Variance Removal | MLP | 461 WAPs | 89.25 ± 0.53 | +1.58 |
+| | Random Forest | 461 WAPs | 90.55 ± 0.34 | -0.45 |
+| | k-NN | 461 WAPs | 84.34 | 0.00 |
+
+**Notes:**
+- Accuracy is reported as mean ± standard deviation across seeds where available.
+- Δ Accuracy represents the percentage-point difference from the baseline.
+- Sentinel imputation compares encoding undetected Wi-Fi access points as -110 dBm vs. 0 dBm.
+- Zero-variance removal evaluates the effect of reducing the feature set to 461 WAPs.
+- k-NN uses one seed for sentinel imputation and five seeds for zero-variance removal.
+
 ## Hierarchical Error Analysis
 
 Classification errors were separated into three categories:
