@@ -221,22 +221,22 @@ not independently establish the causes of these differences.
 
 ## Repository Structure
 
-- `datasets/` — Original dataset archive.
+- `datasets/` — Original UJIIndoorLoc dataset archive.
 - `data_preparation/` — Data cleaning script, documentation, and processed datasets.
 - `exploratory_data_analysis/` — Dataset exploration and visualizations.
 - `preprocessing/` — Preprocessing pipeline notebook.
 - `preprocessing.py` — Preprocessing implementation.
-- `baselines.py` — Baseline implementation.
-- `rf_base_code.ipynb` — Random Forest development notebook.
-- `model_implementation_tuning.ipynb` — Model implementation, tuning, and evaluation.
+- `baselines.py` — Zero-Rule baseline implementation.
+- `model_implementation_tuning.ipynb` — Model implementation, hyperparameter tuning, and evaluation.
 - `best_mlp_weights.pt` — Saved MLP model weights.
-- `ablation/` — Ablation experiments, results, and confusion matrices.
+- `ablation/` — Ablation experiments, stability analysis, results, and confusion matrices.
 - `hierarchical_error_analysis.ipynb` — Building-level and floor-level error analysis.
-- `performance_benchmarking.ipynb` — Computational performance evaluation.
-- `model_performance_factors.ipynb` — Analysis of detected access point count, average RSSI, and maximum RSSI in relation to classification performance.
+- `performance_benchmarking.ipynb` — Inference latency, throughput, memory consumption, and model size evaluation.
+- `model_performance_factors.ipynb` — Analysis of detected access point count, average RSSI, and strongest RSSI in relation to classification performance.
+- `class_device_analysis.ipynb` — Class-level and device-level performance analysis.
+- `predict.py` — Standalone prediction and evaluation script.
 - `results/` — Experimental results, CSV files, and visualizations.
 - `requirements.txt` — Python dependencies.
-
 ## Installation
 
 Clone the repository:
