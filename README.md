@@ -320,6 +320,10 @@ The cleaned datasets and trained MLP weights are already included in the reposit
 - Transformer-based architectures were discussed but were
   not implemented or experimentally evaluated.
 
+### Class and Device-Level Generalization
+* **Per-Class Performance:** Building 0 classes (`B0_F0`–`B0_F3`) achieve the strongest F1-scores (`0.9494`–`0.9881` for Random Forest), whereas Building 1 interior floors (`B1_F1` and `B1_F2`) have the lowest F1 due to adjacent-floor signal overlap. Class-weighted MLP outperforms Random Forest on several upper/middle floors (`B1_F1`, `B1_F2`, `B2_F0`, `B2_F3`, `B2_F4`).
+* **Seen vs. Unseen Devices (`PHONEID`):** Out of 11 holdout devices, 9 were unseen during training (`n = 714`, `90.20%` RF / `87.68%` MLP / `83.75%` k-NN accuracy) while 2 appeared in the 80% training split (`ID 13` and `ID 14`, `n = 397`, `92.70%` RF / `92.19%` MLP / `85.39%` k-NN accuracy). Random Forest beats k-NN across every device, with accuracy ranging from `96.67%` (`ID 21`, `n=60`) down to `70.59%` (`ID 5`, `n=17`).
+
 ## Conclusion
 
 The experiments demonstrate that machine learning can
