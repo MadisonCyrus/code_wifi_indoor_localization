@@ -276,6 +276,7 @@ python data_preparation/prepare_data.py
 6. Run `hierarchical_error_analysis.ipynb`.
 7. Run `performance_benchmarking.ipynb`.
 8. Run `model_performance_factors.ipynb`.
+9. Run `class_device_analysis.ipynb`.
 
 ### Running the standalone prediction script
 
