@@ -1,3 +1,14 @@
+"""
+LEGACY FILE - not used in the final pipeline.
+
+This file uses -104 dBm for undetected signals and different scaling
+from the final pipeline. Do not use it to reproduce the reported results.
+
+Final pipeline: data_preparation/prepare_data.py (sentinel 100 to -110 dBm,
+637 exact duplicates removed) and predict.py (scaler fit on training
+rows only, stratified 80/20 split, seed 42).
+"""
+
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
