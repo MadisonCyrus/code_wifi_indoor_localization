@@ -116,7 +116,7 @@ Representing undetected signals using -110 dBm produced better holdout accuracy 
 
 The MLP results in the ablation experiments are reported separately from the primary trained model.
 
-## Ablation Stability Analysis 
+### Ablation Stability Analysis 
 Determines whether initial ablation conclusions hold under run-to-run randomness. Each experiment is evaluated across different random seeds to assess whether performance differences between variants exceed normal variation across runs. MLP and Random Forest use 5 random seeds, while k-NN is deterministic, so its results are identical across all seeds.
 
 ### Ablation Study Results
